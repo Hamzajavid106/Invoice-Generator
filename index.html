@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Orbit Internet Service Provider - Invoice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5;  }
+    .invoice-box {
+        background: #fff; padding: 20px; max-width: 800px; margin: auto;
+        border: 1px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 6px; vertical-align: top; }
+    .top-table td { border: none; }
+    .logo { width: 100px; }
+    .heading { background: #eee; font-weight: bold; border: 1px solid #ddd; }
+    .item td, .item th { border: 1px solid #ddd; }
+    .right { text-align: right; }
+    .buttons { margin: 15px auto; max-width: 800px; text-align: center; }
+    .buttons button { margin: 5px; padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-pdf { background: #2563eb; color: #fff; }
+    .btn-jpg { background: #10b981; color: #fff; }
+    .btn-print { background: #f59e0b; color: #fff; }
+    input, textarea { width: 100%; border: none; outline: none; font: inherit; }
+    input[type=number] { text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="buttons">
+    <button class="btn-pdf" onclick="downloadPDF()">Download PDF</button>
+    <button class="btn-jpg" onclick="downloadJPG()">Download JPG</button>
+    <button class="btn-print" onclick="window.print()">Print Invoice</button>
+</div>
+
+<div class="invoice-box" id="invoice">
+    <table class="top-table">
+        <tr>
+            <td>
+                <!-- Replace base64 with your logo -->
+                <img src="./pics/logo net.jpg" class="logo">
+            </td>
+            <td style="text-align:right">
+                <strong>Orbit Internet Service Provider</strong><br>
+                0301-5511106, sunnycheema106@gmail.com<br>
+                7KM Jaranwala Road Khurrianwala, Near Chak #106 Chuhadarywala
+            </td>
+        </tr>
+    </table>
+
+    <table>
+        <tr>
+            <td colspan="2"><strong>For the month of:</strong> <input id="monthOf" value="August"></td>
+        </tr>
+        <tr>
+            <td>Date From: <input id="dateFrom" value="07/08/2025"></td>
+            <td>Date To: <input id="dateTo" value="07/09/2025"></td>
+        </tr>
+        <tr>
+            <td>To: <textarea rows="2">Fat-nex Mills (PVT) LTD.</textarea></td>
+            <td>Date: <input id="invoiceDate"></td>
+        </tr>
+        <tr>
+            <td>Invoice #: <input id="invoiceNum"></td>
+            <td>Ref #: <input id="refNum"></td>
+        </tr>
+    </table>
+
+    <table>
+        <tr class="heading">
+            <th>Description</th>
+            <th class="right">Unit Price</th>
+            <th class="right">Amount</th>
+        </tr>
+        <tr class="item">
+            <td><input id="desc" value="Corporate 20 MBPS"></td>
+            <td><input type="number" id="unitPrice" value="8500"></td>
+            <td class="right" id="amountCell">8500</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="right"><strong>Total Amount</strong></td>
+            <td class="right" id="totalCell">8500</td>
+        </tr>
+        <tr>
+            <td colspan="3">In words: <span id="amountWords">Eight thousand five hundred</span></td>
+        </tr>
+    </table>
+
+    <p>No credit facility will be given over the period of 5 days, Please pay your dues till 15 date to avoid suspension/ termination of services.</p>
+
+    <h4>For Bank Transfer</h4>
+    <p>
+        Account Number: 16837906541703<br>
+        Bank Name: Habib Bank Limited<br>
+        Title: Muhammad Safyan<br>
+        Branch: D ground Faisalabad
+    </p>
+
+    <p>
+        Office: 8KM Jaranwala Road Khurrianwala, Chak #106 Chuhadarywala, Near Mian Tent Service<br>
+        Contact: 0301-5511106, sunnycheema106@gmail.com
+    </p>
+</div>
+
+<script>
+function pad(n){ return n<10?('0'+n):n; }
+function numberToWords(n){
+    const s=["","one","two","three","four","five","six","seven","eight","nine","ten",
+        "eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+    const t=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+    function toWords(num){
+        if(num<20) return s[num];
+        if(num<100) return t[Math.floor(num/10)]+(num%10?" "+s[num%10]:"");
+        if(num<1000) return s[Math.floor(num/100)]+" hundred"+(num%100?" "+toWords(num%100):"");
+        if(num<1000000) return toWords(Math.floor(num/1000))+" thousand"+(num%1000?" "+toWords(num%1000):"");
+        return num;
+    }
+    return toWords(n);
+}
+function updateTotals(){
+    const price = parseFloat(document.getElementById('unitPrice').value) || 0;
+    document.getElementById('amountCell').innerText = price.toFixed(0);
+    document.getElementById('totalCell').innerText = price.toFixed(0);
+    document.getElementById('amountWords').innerText = numberToWords(price);
+}
+function autoFill(){
+    const today = new Date();
+    document.getElementById('invoiceDate').value = `${pad(today.getDate())}/${pad(today.getMonth()+1)}/${today.getFullYear()}`;
+    document.getElementById('invoiceNum').value = Math.floor(100000 + Math.random()*900000);
+    document.getElementById('refNum').value = Math.floor(100000 + Math.random()*900000);
+}
+updateTotals();
+autoFill();
+document.getElementById('unitPrice').addEventListener('input', updateTotals);
+
+async function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const invoice = document.getElementById('invoice');
+    const canvas = await html2canvas(invoice, { scale: 2 });
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const imgProps= pdf.getImageProperties(imgData);
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save('invoice.pdf');
+}
+async function downloadJPG(){
+    const invoice = document.getElementById('invoice');
+    const canvas = await html2canvas(invoice, { scale: 2 });
+    const link = document.createElement('a');
+    link.download = 'invoice.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 0.9);
+    link.click();
+}
+</script>
+</body>
+</html>
